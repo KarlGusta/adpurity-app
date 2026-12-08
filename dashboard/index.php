@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/../includes/database.php';
@@ -222,7 +221,7 @@ $hasWebsites = $stats['websites'] > 0;
 
             </a>
 
-            <a href="suspicious-clicks.php"
+            <a href="suspicious.php"
                class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
 
                 <svg class="w-5 h-5" fill="none" stroke="currentColor"
@@ -396,7 +395,7 @@ $hasWebsites = $stats['websites'] > 0;
                     Traffic
                 </a>
 
-                <a href="suspicious-clicks.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
+                <a href="suspicious.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
                     Suspicious
                 </a>
 
@@ -579,60 +578,8 @@ $hasWebsites = $stats['websites'] > 0;
 
             </div>
 
-            <?php if (!$hasWebsites): ?>
-
-                <!-- Getting started -->
-                <div class="bg-white border border-slate-200 rounded-2xl p-6 sm:p-10 mb-8">
-
-                    <div class="max-w-2xl">
-
-                        <div class="w-14 h-14 bg-indigo-50 text-brand rounded-2xl flex items-center justify-center mb-5">
-
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor"
-                                 viewBox="0 0 24 24">
-                                <path stroke-width="1.8" stroke-linecap="round"
-                                      stroke-linejoin="round"
-                                      d="M12 3 3 7.5V12c0 5 3.8 8 9 9 5.2-1 9-4 9-9V7.5L12 3Z"/>
-                                <path stroke-width="1.8" stroke-linecap="round"
-                                      stroke-linejoin="round"
-                                      d="m8.5 12 2.2 2.2 4.8-5"/>
-                            </svg>
-
-                        </div>
-
-                        <h2 class="text-xl font-semibold">
-                            Let's protect your advertising budget
-                        </h2>
-
-                        <p class="text-sm text-slate-500 mt-2 leading-6">
-                            Start by registering your website. Install the tracking script and AdPurity will begin monitoring incoming traffic for suspicious activity.
-                        </p>
-
-                        <a href="websites.php"
-                           class="inline-flex items-center gap-2 bg-brand hover:bg-indigo-700 text-white text-sm font-semibold px-6 py-3 rounded-full mt-6 transition">
-                            Register your website
-                        </a>
-
-                    </div>
-
-                </div>
-
-            <?php endif; ?>
-
-            <!-- Quick access -->
-            <div class="mb-4">
-
-                <h2 class="text-lg font-semibold">
-                    Protection workspace
-                </h2>
-
-                <p class="text-sm text-slate-500 mt-1">
-                    Access your traffic monitoring and protection tools.
-                </p>
-
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+            <!-- Quick links -->
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-8">
 
                 <a href="websites.php"
                    class="metric-card bg-white border border-slate-200 rounded-2xl p-6 block">
@@ -651,11 +598,11 @@ $hasWebsites = $stats['websites'] > 0;
                     <h3 class="font-semibold">Manage websites</h3>
 
                     <p class="text-sm text-slate-500 mt-2 leading-6">
-                        Register websites, manage tracking keys and configure your tracking setup.
+                        Add, view, and manage the websites protected by AdPurity.
                     </p>
 
                     <span class="text-sm text-brand font-semibold inline-block mt-4">
-                        View websites →
+                        Open websites →
                     </span>
 
                 </a>
@@ -679,7 +626,7 @@ $hasWebsites = $stats['websites'] > 0;
                     <h3 class="font-semibold">Traffic monitoring</h3>
 
                     <p class="text-sm text-slate-500 mt-2 leading-6">
-                        Review recorded visits, visitor information and traffic quality.
+                        Review recent visitor activity and traffic quality across your sites.
                     </p>
 
                     <span class="text-sm text-brand font-semibold inline-block mt-4">
@@ -688,7 +635,7 @@ $hasWebsites = $stats['websites'] > 0;
 
                 </a>
 
-                <a href="suspicious-clicks.php"
+                <a href="suspicious.php"
                    class="metric-card bg-white border border-slate-200 rounded-2xl p-6 block">
 
                     <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
@@ -704,14 +651,14 @@ $hasWebsites = $stats['websites'] > 0;
 
                     </div>
 
-                    <h3 class="font-semibold">Suspicious activity</h3>
+                    <h3 class="font-semibold">Suspicious clicks</h3>
 
                     <p class="text-sm text-slate-500 mt-2 leading-6">
-                        Investigate suspicious and invalid clicks detected by your fraud rules.
+                        Investigate flagged visits and review fraud detection signals.
                     </p>
 
                     <span class="text-sm text-brand font-semibold inline-block mt-4">
-                        Review activity →
+                        Review suspicious →
                     </span>
 
                 </a>
@@ -730,14 +677,14 @@ $hasWebsites = $stats['websites'] > 0;
 
                     </div>
 
-                    <h3 class="font-semibold">IP protection</h3>
+                    <h3 class="font-semibold">Blocked IPs</h3>
 
                     <p class="text-sm text-slate-500 mt-2 leading-6">
-                        Manage blocked IP addresses and review your blocking records.
+                        Manage IP addresses that have been blocked from your advertising traffic.
                     </p>
 
                     <span class="text-sm text-brand font-semibold inline-block mt-4">
-                        Manage blocked IPs →
+                        Manage blocks →
                     </span>
 
                 </a>
