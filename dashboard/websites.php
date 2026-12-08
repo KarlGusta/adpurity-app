@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/../includes/database.php';
@@ -127,10 +126,12 @@ $websites = $stmt->fetchAll();
 
     <title>Websites | AdPurity</title>
 
+    <!-- Recursive Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@300..1000&display=swap" rel="stylesheet">
 
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
     <script>
@@ -156,42 +157,46 @@ $websites = $stmt->fetchAll();
         }
 
         body {
-            background: #F6F8FC;
-            color: #202124;
+            font-family: 'Recursive', sans-serif;
+        }
+
+        input,
+        button,
+        select,
+        textarea {
+            font-family: 'Recursive', sans-serif;
         }
 
         .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            padding: 11px 16px;
-            border-radius: 0 24px 24px 0;
-            color: #5F6368;
-            font-size: 13px;
-            font-weight: 500;
-            transition: all .2s ease;
+            transition: background 0.2s, color 0.2s;
         }
 
         .nav-link:hover {
-            background: #EAEFF8;
+            background: #E8EAED;
         }
 
         .nav-link.active {
-            background: #E8EAFF;
+            background: #E8EAFD;
             color: #4338CA;
-            font-weight: 700;
+            font-weight: 600;
         }
 
-        .nav-icon {
-            width: 19px;
-            height: 19px;
-            flex-shrink: 0;
+        .metric-card {
+            transition: box-shadow 0.2s, transform 0.2s;
         }
 
-        .surface {
-            background: #FFFFFF;
-            border: 1px solid #E5E7EB;
-            border-radius: 18px;
+        .metric-card:hover {
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            transform: translateY(-2px);
+        }
+
+        ::selection {
+            background: #E0DEFF;
+            color: #4338CA;
+        }
+
+        input:focus {
+            outline: none;
         }
 
         .form-input {
@@ -200,7 +205,7 @@ $websites = $stmt->fetchAll();
             background: #FFFFFF;
             border-radius: 12px;
             padding: 13px 15px;
-            font-size: 13px;
+            font-size: 14px;
             outline: none;
             transition: all .2s ease;
         }
@@ -209,199 +214,226 @@ $websites = $stmt->fetchAll();
             border-color: #635BFF;
             box-shadow: 0 0 0 3px rgba(99, 91, 255, .12);
         }
-
-        .primary-button {
-            background: #635BFF;
-            color: #FFFFFF;
-            border-radius: 24px;
-            padding: 12px 22px;
-            font-size: 13px;
-            font-weight: 700;
-            transition: all .2s ease;
-        }
-
-        .primary-button:hover {
-            background: #5048E5;
-            box-shadow: 0 3px 8px rgba(99, 91, 255, .2);
-        }
-
-        .mobile-link {
-            white-space: nowrap;
-            padding: 9px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            color: #5F6368;
-        }
-
-        .mobile-link.active {
-            background: #E8EAFF;
-            color: #4338CA;
-            font-weight: 700;
-        }
-
-        .table-row:hover {
-            background: #FAFBFF;
-        }
-
-        @media (max-width: 767px) {
-            .main-content {
-                padding: 20px 15px;
-            }
-        }
     </style>
 
 </head>
 
-<body>
+<body class="bg-canvas text-ink font-recursive">
 
 <div class="min-h-screen flex">
 
-    <!-- Desktop sidebar -->
-    <aside class="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col flex-shrink-0">
+    <!-- Sidebar -->
+    <aside class="hidden md:flex w-64 shrink-0 bg-[#F6F8FC] flex-col">
 
-        <div class="px-6 py-7">
+        <!-- Brand -->
+        <div class="h-20 flex items-center px-7">
 
             <a href="../index.php" class="text-2xl font-bold tracking-tight">
                 Ad<span class="text-brand">Purity</span>
             </a>
 
-            <p class="text-xs text-slate-400 mt-1">
-                Advertising Protection
-            </p>
-
         </div>
 
-        <nav class="flex-1 pr-4 py-3">
+        <!-- Navigation -->
+        <nav class="px-3 flex-1">
 
-            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 px-6 mb-4">
-                Workspace
+            <a href="index.php"
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full mb-2 text-slate-700">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M3 10.5 12 3l9 7.5V21H3V10.5Z"/>
+                    <path stroke-width="1.8" d="M9 21v-7h6v7"/>
+                </svg>
+
+                <span>Dashboard</span>
+
+            </a>
+
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-5 mt-8 mb-3">
+                Protection
             </p>
 
-            <a href="index.php" class="nav-link">
-                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9v11h14V9M9 20v-7h6v7"/>
-                </svg>
-                Dashboard
-            </a>
+            <a href="websites.php"
+               class="nav-link active flex items-center gap-4 px-5 py-3 rounded-full mb-1">
 
-            <a href="websites.php" class="nav-link active">
-                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <rect x="3" y="4" width="18" height="16" rx="2" stroke-width="1.8"/>
-                    <path stroke-width="1.8" stroke-linecap="round" d="M3 9h18M7 6.5h.01M10 6.5h.01"/>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="2"
+                          stroke-width="1.8"/>
+                    <path stroke-width="1.8" d="M3 9h18M8 4v5"/>
                 </svg>
+
                 Websites
+
             </a>
 
-            <a href="traffic.php" class="nav-link">
-                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-9M15 6h6v6"/>
+            <a href="traffic.php"
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M3 17l6-6 4 4 8-9"/>
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          d="M15 6h6v6"/>
                 </svg>
+
                 Traffic
+
             </a>
 
-            <a href="suspicious.php" class="nav-link">
-                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.8L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3l-7.5-13.2a2 2 0 00-3.4 0z"/>
+            <a href="suspicious.php"
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M12 3 2.8 19h18.4L12 3Z"/>
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          d="M12 9v4m0 3h.01"/>
                 </svg>
+
                 Suspicious clicks
+
             </a>
 
-            <a href="blocked-ips.php" class="nav-link">
-                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v5c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6l8-3zM9 9l6 6m0-6l-6 6"/>
+            <a href="blocked-ips.php"
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          d="m5.6 5.6 12.8 12.8"/>
                 </svg>
+
                 Blocked IPs
+
             </a>
 
-            <a href="reports.php" class="nav-link">
-                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 3h9l4 4v14H6a2 2 0 01-2-2V5a2 2 0 012-2zM14 3v5h5M8 13h8M8 17h8"/>
+            <a href="reports.php"
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"/>
                 </svg>
+
                 Reports
+
             </a>
 
-            <div class="mt-9">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-5 mt-8 mb-3">
+                Account
+            </p>
 
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 px-6 mb-4">
-                    Account
-                </p>
+            <a href="settings.php"
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
 
-                <a href="settings.php" class="nav-link">
-                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <circle cx="12" cy="12" r="3" stroke-width="1.8"/>
-                        <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.1l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.7-.8l-.2.1-3.1-1.8.1-.2a1.7 1.7 0 00-.1-1.8l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.8-1.7l-.1-.2 1.8-3.1.2.1a1.7 1.7 0 001.8-.1l.2-.1h3.6l.1.2a1.7 1.7 0 001.7.8l.2-.1 3.1 1.8-.1.2a1.7 1.7 0 00.1 1.8l.1.2V15z"/>
-                    </svg>
-                    Settings
-                </a>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3" stroke-width="1.8"/>
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.2l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.6-1.1 1.7 1.7 0 0 0-.9.3l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.2-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1.1-1.6 1.7 1.7 0 0 0-.3-.9l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.2l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.6 1.1 1.7 1.7 0 0 0 .9-.3l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .2 1.8l.1.2v3.4l-.2.1a1.7 1.7 0 0 0-1.1 1.6"/>
+                </svg>
 
-            </div>
+                Settings
+
+            </a>
 
         </nav>
 
-        <div class="p-4 border-t border-slate-100">
+        <!-- Sidebar footer -->
+        <div class="p-4 mt-auto">
 
-            <div class="flex items-center gap-3 px-3 py-3 mb-2">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200">
 
-                <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">
-                    <?php echo e($userInitial); ?>
-                </div>
+                <p class="text-sm font-semibold">AdPurity Protection</p>
 
-                <div class="min-w-0">
-                    <p class="text-sm font-semibold truncate">
-                        <?php echo e($userName); ?>
-                    </p>
-                    <p class="text-xs text-slate-400">
-                        Account
-                    </p>
-                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                    Monitor your advertising traffic and identify suspicious activity.
+                </p>
 
             </div>
 
-            <a href="../auth/logout.php" class="nav-link text-red-600 hover:bg-red-50">
-                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 012 2v14a2 2 0 01-2 2h-6"/>
+            <a href="../auth/logout.php"
+               class="flex items-center gap-3 px-5 py-3 mt-3 text-sm text-red-600 rounded-full hover:bg-red-50">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
                 </svg>
+
                 Sign out
+
             </a>
 
         </div>
 
     </aside>
 
-    <!-- Main area -->
+    <!-- Main application -->
     <main class="flex-1 min-w-0">
 
-        <!-- Top header -->
-        <header class="bg-white border-b border-slate-200 px-5 md:px-8 py-4">
+        <!-- Top bar -->
+        <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-4">
 
-            <div class="flex items-center justify-between gap-4">
+            <div class="max-w-7xl mx-auto flex items-center gap-4">
 
-                <div class="flex-1 max-w-xl">
+                <!-- Mobile brand -->
+                <a href="../index.php"
+                   class="md:hidden text-xl font-bold shrink-0">
+                    Ad<span class="text-brand">Purity</span>
+                </a>
 
-                    <div class="relative">
+                <!-- Search area -->
+                <div class="flex-1 max-w-2xl">
 
-                        <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div class="flex items-center bg-[#F1F3F4] hover:bg-[#E8EAED] rounded-full px-5 py-3 transition">
+
+                        <svg class="w-5 h-5 text-slate-500 shrink-0"
+                             fill="none" stroke="currentColor"
+                             viewBox="0 0 24 24">
                             <circle cx="11" cy="11" r="7" stroke-width="2"/>
-                            <path stroke-width="2" stroke-linecap="round" d="M16 16l5 5"/>
+                            <path stroke-width="2" stroke-linecap="round"
+                                  d="m16 16 4 4"/>
                         </svg>
 
                         <input
                             type="search"
                             placeholder="Search AdPurity"
-                            class="w-full bg-slate-100 hover:bg-slate-50 focus:bg-white border border-transparent focus:border-slate-200 rounded-full py-3 pl-12 pr-5 text-sm outline-none transition"
+                            class="bg-transparent outline-none border-0 w-full ml-3 text-sm text-slate-700 placeholder-slate-500"
                         >
 
                     </div>
 
                 </div>
 
-                <div class="flex items-center gap-3">
+                <!-- Account -->
+                <div class="flex items-center gap-3 ml-auto">
 
-                    <span class="hidden sm:block text-sm font-medium text-slate-600">
-                        <?php echo e($userName); ?>
-                    </span>
+                    <div class="hidden sm:block text-right">
 
-                    <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                        <p class="text-sm font-semibold">
+                            <?php echo e($userName); ?>
+                        </p>
+
+                        <p class="text-xs text-slate-500">
+                            AdPurity Account
+                        </p>
+
+                    </div>
+
+                    <div class="w-10 h-10 rounded-full bg-brand text-white flex items-center justify-center font-semibold text-lg">
                         <?php echo e($userInitial); ?>
                     </div>
 
@@ -412,36 +444,55 @@ $websites = $stmt->fetchAll();
         </header>
 
         <!-- Mobile navigation -->
-        <div class="md:hidden bg-white border-b border-slate-200 px-4 py-3 overflow-x-auto">
+        <div class="md:hidden bg-white border-b border-slate-200 px-3 py-3 overflow-x-auto">
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 min-w-max text-sm">
 
-                <a href="index.php" class="mobile-link">Dashboard</a>
-                <a href="websites.php" class="mobile-link active">Websites</a>
-                <a href="traffic.php" class="mobile-link">Traffic</a>
-                <a href="suspicious.php" class="mobile-link">Suspicious</a>
-                <a href="blocked-ips.php" class="mobile-link">Blocked IPs</a>
-                <a href="reports.php" class="mobile-link">Reports</a>
-                <a href="settings.php" class="mobile-link">Settings</a>
-                <a href="../auth/logout.php" class="mobile-link text-red-600">Sign out</a>
+                <a href="index.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
+                    Dashboard
+                </a>
+
+                <a href="websites.php" class="bg-indigo-50 text-brand font-semibold px-4 py-2 rounded-full">
+                    Websites
+                </a>
+
+                <a href="traffic.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
+                    Traffic
+                </a>
+
+                <a href="suspicious.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
+                    Suspicious
+                </a>
+
+                <a href="blocked-ips.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
+                    Blocked IPs
+                </a>
+
+                <a href="reports.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
+                    Reports
+                </a>
+
+                <a href="settings.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
+                    Settings
+                </a>
+
+                <a href="../auth/logout.php" class="px-4 py-2 rounded-full text-red-600 hover:bg-red-50">
+                    Sign out
+                </a>
 
             </div>
 
         </div>
 
         <!-- Page content -->
-        <div class="main-content max-w-7xl mx-auto p-6 lg:p-8">
+        <div class="px-4 sm:px-8 py-8 max-w-7xl mx-auto">
 
-            <!-- Heading -->
+            <!-- Page heading -->
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
 
                 <div>
 
-                    <p class="text-xs font-bold uppercase tracking-wider text-brand mb-2">
-                        Workspace
-                    </p>
-
-                    <h1 class="text-2xl md:text-3xl font-bold tracking-tight">
+                    <h1 class="text-2xl font-semibold tracking-tight">
                         Websites
                     </h1>
 
@@ -452,11 +503,8 @@ $websites = $stmt->fetchAll();
                 </div>
 
                 <div class="flex items-center gap-2 text-xs text-slate-500 bg-white border border-slate-200 rounded-full px-4 py-2 w-fit">
-
                     <span class="w-2 h-2 rounded-full bg-green-500"></span>
-
                     <?php echo count($websites); ?> registered website(s)
-
                 </div>
 
             </div>
@@ -510,7 +558,7 @@ $websites = $stmt->fetchAll();
             <?php endif; ?>
 
             <!-- Add website form -->
-            <section class="surface p-6 md:p-8 mb-8">
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 mb-8">
 
                 <div class="flex items-start gap-4 mb-7">
 
@@ -524,7 +572,7 @@ $websites = $stmt->fetchAll();
 
                     <div>
 
-                        <h2 class="text-lg font-bold">
+                        <h2 class="text-lg font-semibold">
                             Add a website
                         </h2>
 
@@ -567,7 +615,8 @@ $websites = $stmt->fetchAll();
 
                     </div>
 
-                    <button type="submit" class="primary-button">
+                    <button type="submit"
+                            class="inline-flex items-center justify-center gap-2 bg-brand hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-3 rounded-full transition">
                         Register website
                     </button>
 
@@ -576,13 +625,13 @@ $websites = $stmt->fetchAll();
             </section>
 
             <!-- Registered websites -->
-            <section class="surface overflow-hidden">
+            <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
 
                 <div class="p-6 md:p-7 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 
                     <div>
 
-                        <h2 class="text-lg font-bold">
+                        <h2 class="text-lg font-semibold">
                             Registered websites
                         </h2>
 
@@ -603,20 +652,15 @@ $websites = $stmt->fetchAll();
                     <div class="p-10 md:p-16 text-center">
 
                         <div class="w-16 h-16 bg-indigo-50 text-brand rounded-2xl flex items-center justify-center mx-auto mb-5">
-
                             <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <rect x="3" y="4" width="18" height="16" rx="2" stroke-width="1.6"/>
-                                <path stroke-width="1.6" stroke-linecap="round" d="M3 9h18"/>
+                                <rect x="3" y="4" width="18" height="16" rx="2" stroke-width="1.8"/>
+                                <path stroke-width="1.8" d="M3 9h18"/>
                             </svg>
-
                         </div>
 
-                        <h3 class="text-base font-bold text-slate-800">
-                            No websites registered yet
-                        </h3>
-
-                        <p class="text-sm text-slate-500 mt-2 max-w-sm mx-auto">
-                            Add your first website using the form above to get started with AdPurity.
+                        <h3 class="text-lg font-semibold mb-2">No websites yet</h3>
+                        <p class="text-sm text-slate-500 max-w-md mx-auto">
+                            Register your first website above to start monitoring advertising traffic with AdPurity.
                         </p>
 
                     </div>
@@ -625,16 +669,16 @@ $websites = $stmt->fetchAll();
 
                     <div class="overflow-x-auto">
 
-                        <table class="w-full text-left">
+                        <table class="w-full text-left text-sm">
 
                             <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
 
                                 <tr>
 
-                                    <th class="px-6 py-4 font-bold">Domain</th>
-                                    <th class="px-6 py-4 font-bold">Tracking key</th>
-                                    <th class="px-6 py-4 font-bold">Status</th>
-                                    <th class="px-6 py-4 font-bold">Date added</th>
+                                    <th class="px-6 py-4 font-semibold">Domain</th>
+                                    <th class="px-6 py-4 font-semibold">Tracking key</th>
+                                    <th class="px-6 py-4 font-semibold">Status</th>
+                                    <th class="px-6 py-4 font-semibold">Date added</th>
 
                                 </tr>
 
@@ -644,7 +688,7 @@ $websites = $stmt->fetchAll();
 
                                 <?php foreach ($websites as $website): ?>
 
-                                    <tr class="table-row transition">
+                                    <tr class="hover:bg-slate-50 transition">
 
                                         <td class="px-6 py-5">
 
@@ -679,7 +723,7 @@ $websites = $stmt->fetchAll();
                                                     type="button"
                                                     onclick="copyKey(this)"
                                                     data-key="<?php echo e($website['tracking_key']); ?>"
-                                                    class="text-xs text-brand font-bold hover:underline"
+                                                    class="text-xs text-brand font-semibold hover:underline"
                                                 >
                                                     Copy
                                                 </button>
@@ -734,7 +778,7 @@ $websites = $stmt->fetchAll();
 
                 <div>
 
-                    <h3 class="text-sm font-bold text-indigo-900">
+                    <h3 class="text-sm font-semibold text-indigo-900">
                         Keep your tracking key secure
                     </h3>
 
@@ -746,8 +790,13 @@ $websites = $stmt->fetchAll();
 
             </div>
 
-            <footer class="text-center text-xs text-slate-400 py-8">
-                AdPurity · Advertising Protection
+            <!-- Footer -->
+            <footer class="mt-12 pt-6 border-t border-slate-200">
+
+                <p class="text-xs text-slate-500 text-center">
+                    AdPurity · Advertising Protection
+                </p>
+
             </footer>
 
         </div>
