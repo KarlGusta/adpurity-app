@@ -1,0 +1,789 @@
+
+<?php
+
+require_once __DIR__ . '/../includes/database.php';
+require_once __DIR__ . '/../includes/functions.php';
+
+// Require authentication.
+if (
+    empty($_SESSION['logged_in']) ||
+    empty($_SESSION['user_id'])
+) {
+    redirect('../auth/login.php');
+}
+
+$userId = (int) $_SESSION['user_id'];
+$userName = $_SESSION['user_name'] ?? 'User';
+$userInitial = strtoupper(substr($userName, 0, 1));
+
+$errors = [];
+$success = '';
+$domain = '';
+
+// Register website.
+if (is_post()) {
+
+    $domain = trim($_POST['domain'] ?? '');
+
+    if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
+        $errors[] = 'Your session has expired. Please refresh and try again.';
+    }
+
+    // Normalize the submitted domain.
+    if ($domain !== '') {
+
+        if (!preg_match('~^https?://~i', $domain)) {
+            $domain = 'https://' . $domain;
+        }
+
+        $parsedUrl = parse_url($domain);
+        $host = $parsedUrl['host'] ?? '';
+
+        if (
+            !$host ||
+            !filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)
+        ) {
+            $errors[] = 'Please enter a valid website domain.';
+        } else {
+            $domain = strtolower($host);
+        }
+
+    } else {
+        $errors[] = 'Please enter your website domain.';
+    }
+
+    if (strlen($domain) > 253) {
+        $errors[] = 'The website domain is too long.';
+    }
+
+    if (empty($errors)) {
+
+        try {
+
+            $stmt = $pdo->prepare(
+                "SELECT id FROM websites
+                 WHERE user_id = ? AND domain = ?
+                 LIMIT 1"
+            );
+
+            $stmt->execute([$userId, $domain]);
+
+            if ($stmt->fetch()) {
+
+                $errors[] = 'You have already registered this website.';
+
+            } else {
+
+                $trackingKey = bin2hex(random_bytes(24));
+
+                $stmt = $pdo->prepare(
+                    "INSERT INTO websites
+                    (user_id, domain, tracking_key, status)
+                    VALUES (?, ?, ?, 'active')"
+                );
+
+                $stmt->execute([
+                    $userId,
+                    $domain,
+                    $trackingKey
+                ]);
+
+                $success = 'Your website has been registered successfully.';
+                $domain = '';
+
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+            }
+
+        } catch (PDOException $e) {
+
+            error_log($e->getMessage());
+
+            $errors[] = 'We could not register your website. Please try again.';
+        }
+    }
+}
+
+// Fetch websites belonging to the logged-in user.
+$stmt = $pdo->prepare(
+    "SELECT id, domain, tracking_key, status, created_at
+     FROM websites
+     WHERE user_id = ?
+     ORDER BY id DESC"
+);
+
+$stmt->execute([$userId]);
+
+$websites = $stmt->fetchAll();
+
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Websites | AdPurity</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@300..1000&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#635BFF',
+                        ink: '#202124',
+                        canvas: '#F6F8FC'
+                    },
+                    fontFamily: {
+                        recursive: ['Recursive', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * {
+            font-family: 'Recursive', sans-serif;
+        }
+
+        body {
+            background: #F6F8FC;
+            color: #202124;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 11px 16px;
+            border-radius: 0 24px 24px 0;
+            color: #5F6368;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all .2s ease;
+        }
+
+        .nav-link:hover {
+            background: #EAEFF8;
+        }
+
+        .nav-link.active {
+            background: #E8EAFF;
+            color: #4338CA;
+            font-weight: 700;
+        }
+
+        .nav-icon {
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
+        }
+
+        .surface {
+            background: #FFFFFF;
+            border: 1px solid #E5E7EB;
+            border-radius: 18px;
+        }
+
+        .form-input {
+            width: 100%;
+            border: 1px solid #DADCE0;
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 13px 15px;
+            font-size: 13px;
+            outline: none;
+            transition: all .2s ease;
+        }
+
+        .form-input:focus {
+            border-color: #635BFF;
+            box-shadow: 0 0 0 3px rgba(99, 91, 255, .12);
+        }
+
+        .primary-button {
+            background: #635BFF;
+            color: #FFFFFF;
+            border-radius: 24px;
+            padding: 12px 22px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all .2s ease;
+        }
+
+        .primary-button:hover {
+            background: #5048E5;
+            box-shadow: 0 3px 8px rgba(99, 91, 255, .2);
+        }
+
+        .mobile-link {
+            white-space: nowrap;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #5F6368;
+        }
+
+        .mobile-link.active {
+            background: #E8EAFF;
+            color: #4338CA;
+            font-weight: 700;
+        }
+
+        .table-row:hover {
+            background: #FAFBFF;
+        }
+
+        @media (max-width: 767px) {
+            .main-content {
+                padding: 20px 15px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="min-h-screen flex">
+
+    <!-- Desktop sidebar -->
+    <aside class="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col flex-shrink-0">
+
+        <div class="px-6 py-7">
+
+            <a href="../index.php" class="text-2xl font-bold tracking-tight">
+                Ad<span class="text-brand">Purity</span>
+            </a>
+
+            <p class="text-xs text-slate-400 mt-1">
+                Advertising Protection
+            </p>
+
+        </div>
+
+        <nav class="flex-1 pr-4 py-3">
+
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400 px-6 mb-4">
+                Workspace
+            </p>
+
+            <a href="index.php" class="nav-link">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5 9v11h14V9M9 20v-7h6v7"/>
+                </svg>
+                Dashboard
+            </a>
+
+            <a href="websites.php" class="nav-link active">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="2" stroke-width="1.8"/>
+                    <path stroke-width="1.8" stroke-linecap="round" d="M3 9h18M7 6.5h.01M10 6.5h.01"/>
+                </svg>
+                Websites
+            </a>
+
+            <a href="traffic.php" class="nav-link">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-9M15 6h6v6"/>
+                </svg>
+                Traffic
+            </a>
+
+            <a href="suspicious.php" class="nav-link">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.8L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3l-7.5-13.2a2 2 0 00-3.4 0z"/>
+                </svg>
+                Suspicious clicks
+            </a>
+
+            <a href="blocked-ips.php" class="nav-link">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3v5c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6l8-3zM9 9l6 6m0-6l-6 6"/>
+                </svg>
+                Blocked IPs
+            </a>
+
+            <a href="reports.php" class="nav-link">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 3h9l4 4v14H6a2 2 0 01-2-2V5a2 2 0 012-2zM14 3v5h5M8 13h8M8 17h8"/>
+                </svg>
+                Reports
+            </a>
+
+            <div class="mt-9">
+
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400 px-6 mb-4">
+                    Account
+                </p>
+
+                <a href="settings.php" class="nav-link">
+                    <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3" stroke-width="1.8"/>
+                        <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 00-1.8.1l-.2.1h-3.6l-.1-.2a1.7 1.7 0 00-1.7-.8l-.2.1-3.1-1.8.1-.2a1.7 1.7 0 00-.1-1.8l-.1-.2v-3.6l.2-.1a1.7 1.7 0 00.8-1.7l-.1-.2 1.8-3.1.2.1a1.7 1.7 0 001.8-.1l.2-.1h3.6l.1.2a1.7 1.7 0 001.7.8l.2-.1 3.1 1.8-.1.2a1.7 1.7 0 00.1 1.8l.1.2V15z"/>
+                    </svg>
+                    Settings
+                </a>
+
+            </div>
+
+        </nav>
+
+        <div class="p-4 border-t border-slate-100">
+
+            <div class="flex items-center gap-3 px-3 py-3 mb-2">
+
+                <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-sm">
+                    <?php echo e($userInitial); ?>
+                </div>
+
+                <div class="min-w-0">
+                    <p class="text-sm font-semibold truncate">
+                        <?php echo e($userName); ?>
+                    </p>
+                    <p class="text-xs text-slate-400">
+                        Account
+                    </p>
+                </div>
+
+            </div>
+
+            <a href="../auth/logout.php" class="nav-link text-red-600 hover:bg-red-50">
+                <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M10 17l5-5-5-5m5 5H3m10-9h6a2 2 0 012 2v14a2 2 0 01-2 2h-6"/>
+                </svg>
+                Sign out
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- Main area -->
+    <main class="flex-1 min-w-0">
+
+        <!-- Top header -->
+        <header class="bg-white border-b border-slate-200 px-5 md:px-8 py-4">
+
+            <div class="flex items-center justify-between gap-4">
+
+                <div class="flex-1 max-w-xl">
+
+                    <div class="relative">
+
+                        <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="7" stroke-width="2"/>
+                            <path stroke-width="2" stroke-linecap="round" d="M16 16l5 5"/>
+                        </svg>
+
+                        <input
+                            type="search"
+                            placeholder="Search AdPurity"
+                            class="w-full bg-slate-100 hover:bg-slate-50 focus:bg-white border border-transparent focus:border-slate-200 rounded-full py-3 pl-12 pr-5 text-sm outline-none transition"
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="flex items-center gap-3">
+
+                    <span class="hidden sm:block text-sm font-medium text-slate-600">
+                        <?php echo e($userName); ?>
+                    </span>
+
+                    <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                        <?php echo e($userInitial); ?>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- Mobile navigation -->
+        <div class="md:hidden bg-white border-b border-slate-200 px-4 py-3 overflow-x-auto">
+
+            <div class="flex items-center gap-2">
+
+                <a href="index.php" class="mobile-link">Dashboard</a>
+                <a href="websites.php" class="mobile-link active">Websites</a>
+                <a href="traffic.php" class="mobile-link">Traffic</a>
+                <a href="suspicious.php" class="mobile-link">Suspicious</a>
+                <a href="blocked-ips.php" class="mobile-link">Blocked IPs</a>
+                <a href="reports.php" class="mobile-link">Reports</a>
+                <a href="settings.php" class="mobile-link">Settings</a>
+                <a href="../auth/logout.php" class="mobile-link text-red-600">Sign out</a>
+
+            </div>
+
+        </div>
+
+        <!-- Page content -->
+        <div class="main-content max-w-7xl mx-auto p-6 lg:p-8">
+
+            <!-- Heading -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+
+                <div>
+
+                    <p class="text-xs font-bold uppercase tracking-wider text-brand mb-2">
+                        Workspace
+                    </p>
+
+                    <h1 class="text-2xl md:text-3xl font-bold tracking-tight">
+                        Websites
+                    </h1>
+
+                    <p class="text-sm text-slate-500 mt-2">
+                        Manage the websites you want AdPurity to monitor.
+                    </p>
+
+                </div>
+
+                <div class="flex items-center gap-2 text-xs text-slate-500 bg-white border border-slate-200 rounded-full px-4 py-2 w-fit">
+
+                    <span class="w-2 h-2 rounded-full bg-green-500"></span>
+
+                    <?php echo count($websites); ?> registered website(s)
+
+                </div>
+
+            </div>
+
+            <!-- Success message -->
+            <?php if ($success): ?>
+
+                <div class="bg-green-50 border border-green-200 text-green-800 rounded-2xl p-4 mb-6 flex items-start gap-3">
+
+                    <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+
+                    <p class="text-sm font-medium">
+                        <?php echo e($success); ?>
+                    </p>
+
+                </div>
+
+            <?php endif; ?>
+
+            <!-- Errors -->
+            <?php if (!empty($errors)): ?>
+
+                <div class="bg-red-50 border border-red-200 text-red-700 rounded-2xl p-4 mb-6">
+
+                    <div class="flex items-center gap-2 mb-2">
+
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.8L2.8 17a2 2 0 001.7 3h15a2 2 0 001.7-3l-7.5-13.2a2 2 0 00-3.4 0z"/>
+                        </svg>
+
+                        <p class="font-semibold text-sm">
+                            Please check the following:
+                        </p>
+
+                    </div>
+
+                    <ul class="space-y-1 text-sm ml-7">
+
+                        <?php foreach ($errors as $error): ?>
+
+                            <li><?php echo e($error); ?></li>
+
+                        <?php endforeach; ?>
+
+                    </ul>
+
+                </div>
+
+            <?php endif; ?>
+
+            <!-- Add website form -->
+            <section class="surface p-6 md:p-8 mb-8">
+
+                <div class="flex items-start gap-4 mb-7">
+
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-brand flex items-center justify-center flex-shrink-0">
+
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+                        </svg>
+
+                    </div>
+
+                    <div>
+
+                        <h2 class="text-lg font-bold">
+                            Add a website
+                        </h2>
+
+                        <p class="text-sm text-slate-500 mt-1">
+                            Connect a website to start monitoring its advertising traffic.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <form method="POST" action="" class="space-y-5">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?php echo e(csrf_token()); ?>"
+                    >
+
+                    <div class="max-w-2xl">
+
+                        <label for="domain" class="block text-sm font-semibold mb-2">
+                            Website domain
+                        </label>
+
+                        <input
+                            type="text"
+                            id="domain"
+                            name="domain"
+                            value="<?php echo e($domain); ?>"
+                            required
+                            maxlength="253"
+                            placeholder="example.com"
+                            class="form-input"
+                        >
+
+                        <p class="text-xs text-slate-400 mt-2">
+                            Enter your domain, for example, example.com or www.example.com.
+                        </p>
+
+                    </div>
+
+                    <button type="submit" class="primary-button">
+                        Register website
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- Registered websites -->
+            <section class="surface overflow-hidden">
+
+                <div class="p-6 md:p-7 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+
+                    <div>
+
+                        <h2 class="text-lg font-bold">
+                            Registered websites
+                        </h2>
+
+                        <p class="text-sm text-slate-500 mt-1">
+                            Your connected domains and tracking credentials.
+                        </p>
+
+                    </div>
+
+                    <span class="text-xs font-semibold text-slate-500 bg-slate-100 rounded-full px-4 py-2 w-fit">
+                        <?php echo count($websites); ?> website(s)
+                    </span>
+
+                </div>
+
+                <?php if (empty($websites)): ?>
+
+                    <div class="p-10 md:p-16 text-center">
+
+                        <div class="w-16 h-16 bg-indigo-50 text-brand rounded-2xl flex items-center justify-center mx-auto mb-5">
+
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="16" rx="2" stroke-width="1.6"/>
+                                <path stroke-width="1.6" stroke-linecap="round" d="M3 9h18"/>
+                            </svg>
+
+                        </div>
+
+                        <h3 class="text-base font-bold text-slate-800">
+                            No websites registered yet
+                        </h3>
+
+                        <p class="text-sm text-slate-500 mt-2 max-w-sm mx-auto">
+                            Add your first website using the form above to get started with AdPurity.
+                        </p>
+
+                    </div>
+
+                <?php else: ?>
+
+                    <div class="overflow-x-auto">
+
+                        <table class="w-full text-left">
+
+                            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+
+                                <tr>
+
+                                    <th class="px-6 py-4 font-bold">Domain</th>
+                                    <th class="px-6 py-4 font-bold">Tracking key</th>
+                                    <th class="px-6 py-4 font-bold">Status</th>
+                                    <th class="px-6 py-4 font-bold">Date added</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody class="divide-y divide-slate-100">
+
+                                <?php foreach ($websites as $website): ?>
+
+                                    <tr class="table-row transition">
+
+                                        <td class="px-6 py-5">
+
+                                            <div class="flex items-center gap-3">
+
+                                                <div class="w-9 h-9 bg-slate-100 rounded-xl flex items-center justify-center text-slate-500 flex-shrink-0">
+
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <circle cx="12" cy="12" r="9" stroke-width="1.6"/>
+                                                        <path stroke-width="1.6" stroke-linecap="round" d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/>
+                                                    </svg>
+
+                                                </div>
+
+                                                <span class="font-semibold text-sm text-slate-800">
+                                                    <?php echo e($website['domain']); ?>
+                                                </span>
+
+                                            </div>
+
+                                        </td>
+
+                                        <td class="px-6 py-5">
+
+                                            <div class="flex items-center gap-2">
+
+                                                <code class="text-xs text-slate-500 bg-slate-100 px-2 py-1.5 rounded-lg">
+                                                    <?php echo e(substr($website['tracking_key'], 0, 12)); ?>...
+                                                </code>
+
+                                                <button
+                                                    type="button"
+                                                    onclick="copyKey(this)"
+                                                    data-key="<?php echo e($website['tracking_key']); ?>"
+                                                    class="text-xs text-brand font-bold hover:underline"
+                                                >
+                                                    Copy
+                                                </button>
+
+                                            </div>
+
+                                        </td>
+
+                                        <td class="px-6 py-5">
+
+                                            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold <?php echo $website['status'] === 'active' ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-600'; ?>">
+
+                                                <span class="w-1.5 h-1.5 rounded-full <?php echo $website['status'] === 'active' ? 'bg-green-500' : 'bg-slate-400'; ?>"></span>
+
+                                                <?php echo e(ucfirst($website['status'])); ?>
+
+                                            </span>
+
+                                        </td>
+
+                                        <td class="px-6 py-5 text-sm text-slate-500 whitespace-nowrap">
+
+                                            <?php
+                                            echo !empty($website['created_at'])
+                                                ? e(date('d M Y', strtotime($website['created_at'])))
+                                                : 'N/A';
+                                            ?>
+
+                                        </td>
+
+                                    </tr>
+
+                                <?php endforeach; ?>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                <?php endif; ?>
+
+            </section>
+
+            <!-- Information -->
+            <div class="mt-6 flex items-start gap-3 bg-indigo-50 border border-indigo-100 rounded-2xl p-5">
+
+                <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                    <path stroke-width="1.8" stroke-linecap="round" d="M12 11v5m0-8h.01"/>
+                </svg>
+
+                <div>
+
+                    <h3 class="text-sm font-bold text-indigo-900">
+                        Keep your tracking key secure
+                    </h3>
+
+                    <p class="text-xs text-indigo-800 mt-1 leading-relaxed">
+                        Each website has a unique tracking key. Use the correct key when installing AdPurity tracking on your website.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <footer class="text-center text-xs text-slate-400 py-8">
+                AdPurity · Advertising Protection
+            </footer>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+async function copyKey(button) {
+
+    const key = button.dataset.key;
+    const originalText = button.textContent;
+
+    try {
+
+        await navigator.clipboard.writeText(key);
+
+        button.textContent = 'Copied';
+        button.classList.add('text-green-600');
+
+        setTimeout(function () {
+            button.textContent = originalText;
+            button.classList.remove('text-green-600');
+        }, 2000);
+
+    } catch (error) {
+
+        alert('Could not copy tracking key. Please try again.');
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
