@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/../includes/database.php';
@@ -13,6 +12,7 @@ if (
 
 $userId = (int) $_SESSION['user_id'];
 $userName = $_SESSION['user_name'] ?? 'User';
+$userInitial = strtoupper(substr($userName, 0, 1));
 
 // Handle form submissions.
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -269,16 +269,19 @@ function block_status_badge(array $block): string
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Blocked IPs | AdPurity</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
-
+    <!-- Recursive Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@300..1000&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
 
     <script>
         tailwind.config = {
@@ -303,243 +306,356 @@ function block_status_badge(array $block): string
         }
 
         body {
-            background: #F6F8FC;
+            font-family: 'Recursive', sans-serif;
         }
 
-        .sidebar-link {
-            transition: background 0.2s ease, color 0.2s ease;
+        input,
+        button,
+        select,
+        textarea {
+            font-family: 'Recursive', sans-serif;
         }
 
-        .sidebar-link:hover {
-            background: #F1F3F4;
+        .nav-link {
+            transition: background 0.2s, color 0.2s;
         }
 
-        .sidebar-link.active {
+        .nav-link:hover {
+            background: #E8EAED;
+        }
+
+        .nav-link.active {
             background: #E8EAFD;
-            color: #635BFF;
-            font-weight: 700;
+            color: #4338CA;
+            font-weight: 600;
         }
 
-        .card {
-            background: #FFFFFF;
-            border: 1px solid #E8EAED;
-            border-radius: 18px;
+        .metric-card {
+            transition: box-shadow 0.2s, transform 0.2s;
         }
 
-        input:focus,
-        select:focus {
+        .metric-card:hover {
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            transform: translateY(-2px);
+        }
+
+        ::selection {
+            background: #E0DEFF;
+            color: #4338CA;
+        }
+
+        input:focus, select:focus {
             outline: none;
+        }
+
+        .form-input {
+            width: 100%;
+            border: 1px solid #DADCE0;
+            background: #FFFFFF;
+            border-radius: 12px;
+            padding: 13px 15px;
+            font-size: 14px;
+            outline: none;
+            transition: all .2s ease;
+        }
+
+        .form-input:focus {
             border-color: #635BFF;
-            box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.10);
-        }
-
-        .table-row:hover {
-            background: #F8F9FC;
-        }
-
-        .mobile-nav {
-            scrollbar-width: none;
-        }
-
-        .mobile-nav::-webkit-scrollbar {
-            display: none;
+            box-shadow: 0 0 0 3px rgba(99, 91, 255, .12);
         }
     </style>
+
 </head>
 
-<body class="text-gray-800">
+<body class="bg-canvas text-ink font-recursive">
 
 <div class="min-h-screen flex">
 
-    <!-- Desktop sidebar -->
-    <aside class="hidden lg:flex w-64 shrink-0 bg-white border-r border-gray-200 flex-col">
+    <!-- Sidebar -->
+    <aside class="hidden md:flex w-64 shrink-0 bg-[#F6F8FC] flex-col">
 
-        <div class="px-6 py-7">
-            <a href="index.php" class="text-2xl font-bold tracking-tight text-ink">
+        <!-- Brand -->
+        <div class="h-20 flex items-center px-7">
+
+            <a href="../index.php" class="text-2xl font-bold tracking-tight">
                 Ad<span class="text-brand">Purity</span>
             </a>
 
-            <p class="text-xs text-gray-400 mt-1">
-                Click fraud protection
-            </p>
         </div>
 
-        <div class="px-5 mb-3">
-            <p class="text-xs font-bold uppercase tracking-wider text-gray-400 px-3">
-                Workspace
-            </p>
-        </div>
-
-        <nav class="flex-1 px-3 space-y-1">
+        <!-- Navigation -->
+        <nav class="px-3 flex-1">
 
             <a href="index.php"
-               class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-full text-sm text-gray-600">
-                <span class="w-5 text-center">◫</span>
-                Overview
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full mb-2 text-slate-700">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M3 10.5 12 3l9 7.5V21H3V10.5Z"/>
+                    <path stroke-width="1.8" d="M9 21v-7h6v7"/>
+                </svg>
+
+                <span>Dashboard</span>
+
             </a>
 
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-5 mt-8 mb-3">
+                Protection
+            </p>
+
             <a href="websites.php"
-               class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-full text-sm text-gray-600">
-                <span class="w-5 text-center">▣</span>
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="16" rx="2"
+                          stroke-width="1.8"/>
+                    <path stroke-width="1.8" d="M3 9h18M8 4v5"/>
+                </svg>
+
                 Websites
+
             </a>
 
             <a href="traffic.php"
-               class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-full text-sm text-gray-600">
-                <span class="w-5 text-center">⌁</span>
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M3 17l6-6 4 4 8-9"/>
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          d="M15 6h6v6"/>
+                </svg>
+
                 Traffic
+
             </a>
 
             <a href="suspicious.php"
-               class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-full text-sm text-gray-600">
-                <span class="w-5 text-center">⚑</span>
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M12 3 2.8 19h18.4L12 3Z"/>
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          d="M12 9v4m0 3h.01"/>
+                </svg>
+
                 Suspicious clicks
+
             </a>
 
             <a href="blocked-ips.php"
-               class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-full text-sm">
-                <span class="w-5 text-center">⊘</span>
+               class="nav-link active flex items-center gap-4 px-5 py-3 rounded-full mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          d="m5.6 5.6 12.8 12.8"/>
+                </svg>
+
                 Blocked IPs
+
             </a>
 
             <a href="reports.php"
-               class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-full text-sm text-gray-600">
-                <span class="w-5 text-center">▤</span>
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"/>
+                </svg>
+
                 Reports
+
             </a>
 
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider px-5 mt-8 mb-3">
+                Account
+            </p>
+
             <a href="settings.php"
-               class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-full text-sm text-gray-600">
-                <span class="w-5 text-center">⚙</span>
+               class="nav-link flex items-center gap-4 px-5 py-3 rounded-full text-slate-700 mb-1">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3" stroke-width="1.8"/>
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.2l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.6-1.1 1.7 1.7 0 0 0-.9.3l-.2.1-2.9-1.7.1-.2a1.7 1.7 0 0 0-.2-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1.1-1.6 1.7 1.7 0 0 0-.3-.9l-.1-.2 1.7-2.9.2.1a1.7 1.7 0 0 0 1.8-.2l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.6 1.1 1.7 1.7 0 0 0 .9-.3l.2-.1 2.9 1.7-.1.2a1.7 1.7 0 0 0 .2 1.8l.1.2v3.4l-.2.1a1.7 1.7 0 0 0-1.1 1.6"/>
+                </svg>
+
                 Settings
+
             </a>
 
         </nav>
 
-        <div class="p-5 border-t border-gray-100">
+        <!-- Sidebar footer -->
+        <div class="p-4 mt-auto">
 
-            <div class="flex items-center gap-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200">
 
-                <div class="w-10 h-10 rounded-full bg-indigo-100 text-brand flex items-center justify-center font-bold">
-                    <?= e(strtoupper(substr($userName, 0, 1))) ?>
-                </div>
+                <p class="text-sm font-semibold">AdPurity Protection</p>
 
-                <div class="min-w-0 flex-1">
-                    <p class="text-sm font-semibold text-gray-800 truncate">
-                        <?= e($userName) ?>
-                    </p>
-
-                    <a href="../auth/logout.php"
-                       class="text-xs text-gray-500 hover:text-red-600">
-                        Sign out
-                    </a>
-                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                    Monitor your advertising traffic and identify suspicious activity.
+                </p>
 
             </div>
+
+            <a href="../auth/logout.php"
+               class="flex items-center gap-3 px-5 py-3 mt-3 text-sm text-red-600 rounded-full hover:bg-red-50">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor"
+                     viewBox="0 0 24 24">
+                    <path stroke-width="1.8" stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+                </svg>
+
+                Sign out
+
+            </a>
 
         </div>
 
     </aside>
 
-    <!-- Main content -->
+    <!-- Main application -->
     <main class="flex-1 min-w-0">
 
-        <!-- Top header -->
-        <header class="bg-white border-b border-gray-200 sticky top-0 z-20">
+        <!-- Top bar -->
+        <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-4">
 
-            <div class="px-5 lg:px-8 py-4 flex items-center justify-between gap-4">
+            <div class="max-w-7xl mx-auto flex items-center gap-4">
 
-                <div class="flex items-center gap-3">
+                <!-- Mobile brand -->
+                <a href="../index.php"
+                   class="md:hidden text-xl font-bold shrink-0">
+                    Ad<span class="text-brand">Purity</span>
+                </a>
 
-                    <div class="lg:hidden text-xl font-bold text-ink">
-                        Ad<span class="text-brand">Purity</span>
-                    </div>
+                <!-- Search area -->
+                <div class="flex-1 max-w-2xl">
 
-                    <div class="hidden sm:block">
-                        <h1 class="text-lg font-bold text-ink">
-                            Blocked IP addresses
-                        </h1>
+                    <div class="flex items-center bg-[#F1F3F4] hover:bg-[#E8EAED] rounded-full px-5 py-3 transition">
 
-                        <p class="text-xs text-gray-500 mt-1">
-                            Manage manually blocked IP addresses.
-                        </p>
+                        <svg class="w-5 h-5 text-slate-500 shrink-0"
+                             fill="none" stroke="currentColor"
+                             viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="7" stroke-width="2"/>
+                            <path stroke-width="2" stroke-linecap="round"
+                                  d="m16 16 4 4"/>
+                        </svg>
+
+                        <input
+                            type="search"
+                            placeholder="Search AdPurity"
+                            class="bg-transparent outline-none border-0 w-full ml-3 text-sm text-slate-700 placeholder-slate-500"
+                        >
+
                     </div>
 
                 </div>
 
-                <div class="flex items-center gap-3">
+                <!-- Account -->
+                <div class="flex items-center gap-3 ml-auto">
 
-                    <a href="traffic.php"
-                       class="hidden sm:inline-flex items-center gap-2 bg-brand text-white px-5 py-2.5 rounded-full text-sm font-semibold hover:opacity-90 transition">
-                        View traffic
-                    </a>
+                    <div class="hidden sm:block text-right">
 
-                    <div class="w-10 h-10 rounded-full bg-indigo-100 text-brand flex items-center justify-center font-bold">
-                        <?= e(strtoupper(substr($userName, 0, 1))) ?>
+                        <p class="text-sm font-semibold">
+                            <?= e($userName) ?>
+                        </p>
+
+                        <p class="text-xs text-slate-500">
+                            AdPurity Account
+                        </p>
+
+                    </div>
+
+                    <div class="w-10 h-10 rounded-full bg-brand text-white flex items-center justify-center font-semibold text-lg">
+                        <?= e($userInitial) ?>
                     </div>
 
                 </div>
 
             </div>
 
-            <!-- Mobile navigation -->
-            <nav class="mobile-nav lg:hidden flex gap-2 overflow-x-auto px-4 pb-3">
+        </header>
 
-                <a href="index.php"
-                   class="whitespace-nowrap px-4 py-2 rounded-full text-sm text-gray-600">
-                    Overview
+        <!-- Mobile navigation -->
+        <div class="md:hidden bg-white border-b border-slate-200 px-3 py-3 overflow-x-auto">
+
+            <div class="flex items-center gap-2 min-w-max text-sm">
+
+                <a href="index.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
+                    Dashboard
                 </a>
 
-                <a href="websites.php"
-                   class="whitespace-nowrap px-4 py-2 rounded-full text-sm text-gray-600">
+                <a href="websites.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
                     Websites
                 </a>
 
-                <a href="traffic.php"
-                   class="whitespace-nowrap px-4 py-2 rounded-full text-sm text-gray-600">
+                <a href="traffic.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
                     Traffic
                 </a>
 
-                <a href="suspicious.php"
-                   class="whitespace-nowrap px-4 py-2 rounded-full text-sm text-gray-600">
+                <a href="suspicious.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
                     Suspicious
                 </a>
 
-                <a href="blocked-ips.php"
-                   class="whitespace-nowrap px-4 py-2 rounded-full text-sm bg-indigo-50 text-brand font-semibold">
+                <a href="blocked-ips.php" class="bg-indigo-50 text-brand font-semibold px-4 py-2 rounded-full">
                     Blocked IPs
                 </a>
 
-                <a href="reports.php"
-                   class="whitespace-nowrap px-4 py-2 rounded-full text-sm text-gray-600">
+                <a href="reports.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
                     Reports
                 </a>
 
-                <a href="settings.php"
-                   class="whitespace-nowrap px-4 py-2 rounded-full text-sm text-gray-600">
+                <a href="settings.php" class="px-4 py-2 rounded-full hover:bg-slate-100">
                     Settings
                 </a>
 
-                <a href="../auth/logout.php"
-                   class="whitespace-nowrap px-4 py-2 rounded-full text-sm text-red-600">
+                <a href="../auth/logout.php" class="px-4 py-2 rounded-full text-red-600 hover:bg-red-50">
                     Sign out
                 </a>
 
-            </nav>
+            </div>
 
-        </header>
+        </div>
 
-        <div class="max-w-7xl mx-auto p-5 lg:p-8">
+        <!-- Page content -->
+        <div class="px-4 sm:px-8 py-8 max-w-7xl mx-auto">
 
-            <!-- Page introduction -->
-            <div class="mb-7 sm:hidden">
-                <h1 class="text-xl font-bold text-ink">
-                    Blocked IP addresses
-                </h1>
+            <!-- Page heading -->
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
 
-                <p class="text-sm text-gray-500 mt-1">
-                    Manage IP addresses blocked for your websites.
-                </p>
+                <div>
+
+                    <h1 class="text-2xl font-semibold tracking-tight">
+                        Blocked IPs
+                    </h1>
+
+                    <p class="text-sm text-slate-500 mt-2">
+                        Manage manually blocked IP addresses for your websites.
+                    </p>
+
+                </div>
+
+                <a href="traffic.php"
+                   class="inline-flex items-center justify-center gap-2 bg-brand hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-3 rounded-full transition">
+                    View traffic
+                </a>
+
             </div>
 
             <!-- Flash message -->
@@ -550,11 +666,7 @@ function block_status_badge(array $block): string
                         ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                         : 'bg-red-50 border-red-200 text-red-700' ?>">
 
-                    <div class="font-bold">
-                        <?= $flash['type'] === 'success' ? 'Success' : 'Notice' ?>
-                    </div>
-
-                    <p class="text-sm">
+                    <p class="text-sm font-medium">
                         <?= e($flash['message']) ?>
                     </p>
 
@@ -563,70 +675,84 @@ function block_status_badge(array $block): string
             <?php endif; ?>
 
             <!-- Summary cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
 
-                <div class="card p-5">
+                <div class="metric-card bg-white border border-slate-200 rounded-2xl p-6">
 
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-medium text-gray-500">
+
+                        <p class="text-sm text-slate-500 font-medium">
                             Active blocks
                         </p>
 
-                        <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                            ⊘
-                        </span>
+                        <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                                <path stroke-width="1.8" stroke-linecap="round" d="m5.6 5.6 12.8 12.8"/>
+                            </svg>
+                        </div>
+
                     </div>
 
-                    <h2 class="text-3xl font-bold text-gray-900 mt-4">
+                    <p class="text-3xl font-semibold mt-5 text-emerald-600">
                         <?= number_format($activeCount) ?>
-                    </h2>
+                    </p>
 
-                    <p class="text-xs text-gray-400 mt-2">
+                    <p class="text-xs text-slate-500 mt-2">
                         Currently active block records
                     </p>
 
                 </div>
 
-                <div class="card p-5">
+                <div class="metric-card bg-white border border-slate-200 rounded-2xl p-6">
 
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-medium text-gray-500">
+
+                        <p class="text-sm text-slate-500 font-medium">
                             Expired blocks
                         </p>
 
-                        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-                            ◷
-                        </span>
+                        <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                                <path stroke-width="1.8" stroke-linecap="round" d="M12 7v5l3 2"/>
+                            </svg>
+                        </div>
+
                     </div>
 
-                    <h2 class="text-3xl font-bold text-gray-900 mt-4">
+                    <p class="text-3xl font-semibold mt-5 text-amber-600">
                         <?= number_format($expiredCount) ?>
-                    </h2>
+                    </p>
 
-                    <p class="text-xs text-gray-400 mt-2">
+                    <p class="text-xs text-slate-500 mt-2">
                         Blocks that have reached their expiry
                     </p>
 
                 </div>
 
-                <div class="card p-5">
+                <div class="metric-card bg-white border border-slate-200 rounded-2xl p-6">
 
                     <div class="flex items-center justify-between">
-                        <p class="text-sm font-medium text-gray-500">
+
+                        <p class="text-sm text-slate-500 font-medium">
                             Removed blocks
                         </p>
 
-                        <span class="w-9 h-9 rounded-xl bg-gray-100 text-gray-600 flex items-center justify-center">
-                            ×
-                        </span>
+                        <div class="w-10 h-10 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-width="1.8" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
+                            </svg>
+                        </div>
+
                     </div>
 
-                    <h2 class="text-3xl font-bold text-gray-900 mt-4">
+                    <p class="text-3xl font-semibold mt-5">
                         <?= number_format($removedCount) ?>
-                    </h2>
+                    </p>
 
-                    <p class="text-xs text-gray-400 mt-2">
-                        Previously removed block records
+                    <p class="text-xs text-slate-500 mt-2">
+                        Blocks that were removed
                     </p>
 
                 </div>
@@ -634,20 +760,22 @@ function block_status_badge(array $block): string
             </div>
 
             <!-- Manual block form -->
-            <div class="card p-5 sm:p-7 mb-7">
+            <section class="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 mb-8">
 
-                <div class="flex items-start gap-3 mb-6">
+                <div class="flex items-start gap-4 mb-7">
 
-                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-brand flex items-center justify-center text-xl shrink-0">
-                        ⊘
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-brand flex items-center justify-center flex-shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                            <path stroke-width="1.8" stroke-linecap="round" d="m5.6 5.6 12.8 12.8"/>
+                        </svg>
                     </div>
 
                     <div>
-                        <h2 class="text-lg font-bold text-ink">
+                        <h2 class="text-lg font-semibold">
                             Block an IP address
                         </h2>
-
-                        <p class="text-sm text-gray-500 mt-1">
+                        <p class="text-sm text-slate-500 mt-1">
                             Add an IP address to the block list for a selected website.
                         </p>
                     </div>
@@ -656,137 +784,90 @@ function block_status_badge(array $block): string
 
                 <?php if (empty($websites)): ?>
 
-                    <div class="bg-gray-50 rounded-2xl p-6 text-center">
-
-                        <h3 class="font-semibold text-gray-800">
-                            No websites registered
-                        </h3>
-
-                        <p class="text-sm text-gray-500 mt-2">
+                    <div class="bg-slate-50 rounded-2xl p-6 text-center">
+                        <h3 class="font-semibold text-slate-800">No websites registered</h3>
+                        <p class="text-sm text-slate-500 mt-2">
                             You need to register a website before blocking IP addresses.
                         </p>
-
                         <a href="websites.php"
-                           class="inline-flex mt-5 bg-brand text-white px-6 py-3 rounded-full text-sm font-semibold hover:opacity-90">
+                           class="inline-flex mt-5 bg-brand hover:bg-indigo-700 text-white px-6 py-3 rounded-full text-sm font-semibold transition">
                             Add website
                         </a>
-
                     </div>
 
                 <?php else: ?>
 
                     <form method="POST" class="space-y-5">
 
-                        <input type="hidden" name="csrf_token"
-                               value="<?= e(csrf_token()) ?>">
-
+                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="action" value="block">
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">
-                                    Website
-                                </label>
-
-                                <select name="website_id" required
-                                        class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm transition">
-
+                                <label class="block text-sm font-semibold mb-2">Website</label>
+                                <select name="website_id" required class="form-input">
                                     <option value="">Select website</option>
-
                                     <?php foreach ($websites as $website): ?>
-
                                         <option value="<?= (int) $website['id'] ?>">
-                                            <?= e($website['name']) ?> (<?= e($website['domain']) ?>)
+                                            <?= e($website['name'] ?? $website['domain']) ?> (<?= e($website['domain']) ?>)
                                         </option>
-
                                     <?php endforeach; ?>
-
                                 </select>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">
-                                    IP address
-                                </label>
-
-                                <input
-                                    type="text"
-                                    name="ip_address"
-                                    required
-                                    placeholder="Example: 192.168.1.100"
-                                    autocomplete="off"
-                                    class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm transition"
-                                >
+                                <label class="block text-sm font-semibold mb-2">IP address</label>
+                                <input type="text" name="ip_address" required
+                                       placeholder="Example: 192.168.1.100" autocomplete="off"
+                                       class="form-input">
                             </div>
 
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">
-                                    Block duration
-                                </label>
-
-                                <select name="duration"
-                                        class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm transition">
-
+                                <label class="block text-sm font-semibold mb-2">Block duration</label>
+                                <select name="duration" class="form-input">
                                     <option value="permanent">Permanent</option>
                                     <option value="1hour">1 hour</option>
                                     <option value="24hours">24 hours</option>
                                     <option value="7days">7 days</option>
                                     <option value="30days">30 days</option>
-
                                 </select>
                             </div>
 
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">
-                                    Reason
-                                </label>
-
-                                <input
-                                    type="text"
-                                    name="reason"
-                                    required
-                                    maxlength="1000"
-                                    placeholder="Explain why this IP is being blocked"
-                                    class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm transition"
-                                >
+                                <label class="block text-sm font-semibold mb-2">Reason</label>
+                                <input type="text" name="reason" required maxlength="1000"
+                                       placeholder="Explain why this IP is being blocked"
+                                       class="form-input">
                             </div>
 
                         </div>
 
-                        <div class="pt-2">
-
-                            <button
-                                type="submit"
-                                class="inline-flex items-center justify-center gap-2 bg-brand text-white px-7 py-3 rounded-full text-sm font-semibold hover:opacity-90 transition">
-                                Add to block list
-                            </button>
-
-                        </div>
+                        <button type="submit"
+                                class="inline-flex items-center justify-center gap-2 bg-brand hover:bg-indigo-700 text-white text-sm font-semibold px-5 py-3 rounded-full transition">
+                            Block IP address
+                        </button>
 
                     </form>
 
                 <?php endif; ?>
 
-            </div>
+            </section>
 
-            <!-- Block history -->
-            <div class="card overflow-hidden">
+            <!-- Blocked list -->
+            <section class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
 
-                <div class="p-5 sm:p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div class="p-6 md:p-7 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
 
                     <div>
-                        <h2 class="font-bold text-ink">
-                            Block history
-                        </h2>
-
-                        <p class="text-sm text-gray-500 mt-1">
-                            Review IP addresses previously added to your block list.
+                        <h2 class="text-lg font-semibold">Blocked IP records</h2>
+                        <p class="text-sm text-slate-500 mt-1">
+                            Review and manage IP addresses currently blocked for your websites.
                         </p>
                     </div>
 
-                    <span class="text-xs text-gray-500 bg-gray-100 px-3 py-2 rounded-full w-fit">
-                        Latest 100 records
+                    <span class="text-xs font-semibold text-slate-500 bg-slate-100 rounded-full px-4 py-2 w-fit">
+                        <?= number_format(count($blocks)) ?> records
                     </span>
 
                 </div>
@@ -794,20 +875,16 @@ function block_status_badge(array $block): string
                 <?php if (empty($blocks)): ?>
 
                     <div class="text-center py-16 px-6">
-
-                        <div class="w-14 h-14 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center text-2xl mx-auto mb-4">
-                            ⊘
+                        <div class="w-16 h-16 bg-indigo-50 text-brand rounded-2xl flex items-center justify-center mx-auto mb-5">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                                <path stroke-width="1.8" stroke-linecap="round" d="m5.6 5.6 12.8 12.8"/>
+                            </svg>
                         </div>
-
-                        <h3 class="text-lg font-semibold text-gray-800">
-                            No blocked IP addresses
-                        </h3>
-
-                        <p class="text-sm text-gray-500 mt-2 max-w-md mx-auto">
-                            IP addresses you manually block will appear here.
-                            Your block history will be available in this section.
+                        <h3 class="text-lg font-semibold text-slate-800">No blocked IPs yet</h3>
+                        <p class="text-sm text-slate-500 mt-2 max-w-md mx-auto">
+                            Manually blocked IP addresses will appear here.
                         </p>
-
                     </div>
 
                 <?php else: ?>
@@ -816,8 +893,7 @@ function block_status_badge(array $block): string
 
                         <table class="w-full text-sm text-left">
 
-                            <thead class="bg-gray-50 text-gray-500">
-
+                            <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
                                 <tr>
                                     <th class="px-5 py-4 font-semibold whitespace-nowrap">IP reference</th>
                                     <th class="px-5 py-4 font-semibold whitespace-nowrap">Website</th>
@@ -828,113 +904,78 @@ function block_status_badge(array $block): string
                                     <th class="px-5 py-4 font-semibold whitespace-nowrap">Expiration</th>
                                     <th class="px-5 py-4 font-semibold">Action</th>
                                 </tr>
-
                             </thead>
 
-                            <tbody class="divide-y divide-gray-100">
+                            <tbody class="divide-y divide-slate-100">
 
                                 <?php foreach ($blocks as $block): ?>
 
-                                    <tr class="table-row transition">
+                                    <tr class="hover:bg-slate-50 transition">
 
                                         <td class="px-5 py-4 whitespace-nowrap">
-                                            <span class="font-mono text-xs text-gray-600 bg-gray-100 px-2.5 py-1.5 rounded-lg">
+                                            <span class="font-mono text-xs text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg">
                                                 <?= e(substr($block['ip_hash'], 0, 12)) ?>...
                                             </span>
                                         </td>
 
                                         <td class="px-5 py-4 min-w-40">
-                                            <p class="font-semibold text-gray-800">
-                                                <?= e($block['website_name']) ?>
+                                            <p class="font-semibold text-slate-800">
+                                                <?= e($block['website_name'] ?? $block['domain']) ?>
                                             </p>
-
-                                            <p class="text-xs text-gray-500 mt-1">
+                                            <p class="text-xs text-slate-500 mt-1">
                                                 <?= e($block['domain']) ?>
                                             </p>
                                         </td>
 
                                         <td class="px-5 py-4 max-w-xs">
-                                            <p class="text-gray-600 leading-5">
+                                            <p class="text-slate-600 leading-5">
                                                 <?= e($block['reason'] ?? '') ?>
                                             </p>
                                         </td>
 
                                         <td class="px-5 py-4 whitespace-nowrap">
-                                            <span class="font-semibold text-gray-700">
+                                            <span class="font-semibold text-slate-700">
                                                 <?= (int) $block['risk_score'] ?>/100
                                             </span>
                                         </td>
 
                                         <td class="px-5 py-4">
-                                            <span class="text-gray-600">
+                                            <span class="text-slate-600">
                                                 <?= e(ucfirst($block['block_source'])) ?>
                                             </span>
                                         </td>
 
-                                        <td class="px-5 py-4 whitespace-nowrap">
+                                        <td class="px-5 py-4">
                                             <?= block_status_badge($block) ?>
                                         </td>
 
-                                        <td class="px-5 py-4 whitespace-nowrap text-gray-600">
-
-                                            <?php if ($block['blocked_until']): ?>
-
-                                                <?= e(date(
-                                                    'd M Y H:i',
-                                                    strtotime($block['blocked_until'])
-                                                )) ?>
-
-                                            <?php else: ?>
-
-                                                <span class="text-gray-500">
-                                                    Permanent
-                                                </span>
-
-                                            <?php endif; ?>
-
+                                        <td class="px-5 py-4 whitespace-nowrap text-slate-600">
+                                            <?php
+                                            if (empty($block['blocked_until'])) {
+                                                echo 'Permanent';
+                                            } else {
+                                                echo e(date('d M Y H:i', strtotime($block['blocked_until'])));
+                                            }
+                                            ?>
                                         </td>
 
-                                        <td class="px-5 py-4 whitespace-nowrap">
-
+                                        <td class="px-5 py-4">
                                             <?php
-                                            $isExpired = (
-                                                !empty($block['blocked_until']) &&
-                                                strtotime($block['blocked_until']) <= time()
-                                            );
+                                            $isActive = $block['status'] === 'active' &&
+                                                (empty($block['blocked_until']) || strtotime($block['blocked_until']) > time());
+                                            if ($isActive):
                                             ?>
-
-                                            <?php if (
-                                                $block['status'] === 'active' &&
-                                                !$isExpired
-                                            ): ?>
-
-                                                <form method="POST"
-                                                      onsubmit="return confirm('Remove this IP block?');">
-
-                                                    <input type="hidden" name="csrf_token"
-                                                           value="<?= e(csrf_token()) ?>">
-
-                                                    <input type="hidden" name="action"
-                                                           value="remove">
-
-                                                    <input type="hidden" name="block_id"
-                                                           value="<?= (int) $block['id'] ?>">
-
-                                                    <button type="submit"
-                                                            class="text-red-600 hover:text-red-800 font-semibold text-xs">
+                                                <form method="POST" class="inline" onsubmit="return confirm('Remove this IP block?');">
+                                                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                                    <input type="hidden" name="action" value="remove">
+                                                    <input type="hidden" name="block_id" value="<?= (int) $block['id'] ?>">
+                                                    <button type="submit" class="text-xs text-red-600 font-semibold hover:underline">
                                                         Remove
                                                     </button>
-
                                                 </form>
-
                                             <?php else: ?>
-
-                                                <span class="text-gray-400 text-xs">
-                                                    No action
-                                                </span>
-
+                                                <span class="text-slate-400 text-xs">No action</span>
                                             <?php endif; ?>
-
                                         </td>
 
                                     </tr>
@@ -949,36 +990,35 @@ function block_status_badge(array $block): string
 
                 <?php endif; ?>
 
-            </div>
+            </section>
 
-            <!-- Security information -->
-            <div class="mt-6 bg-indigo-50 border border-indigo-100 rounded-2xl p-5">
+            <!-- Info -->
+            <div class="mt-6 flex items-start gap-3 bg-indigo-50 border border-indigo-100 rounded-2xl p-5">
 
-                <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-brand flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-width="1.8"/>
+                    <path stroke-width="1.8" stroke-linecap="round" d="M12 11v5m0-8h.01"/>
+                </svg>
 
-                    <div class="text-brand text-lg font-bold">
-                        i
-                    </div>
-
-                    <div>
-                        <h3 class="text-sm font-bold text-gray-800">
-                            Privacy and block enforcement
-                        </h3>
-
-                        <p class="text-xs text-gray-600 leading-6 mt-2">
-                            IP addresses are stored as hashes rather than readable addresses.
-                            This page records manual block decisions. It does not yet enforce
-                            blocks against incoming website traffic or automatically exclude
-                            addresses from advertising platforms.
-                        </p>
-                    </div>
-
+                <div>
+                    <h3 class="text-sm font-semibold text-indigo-900">
+                        Privacy and block enforcement
+                    </h3>
+                    <p class="text-xs text-indigo-800 mt-1 leading-relaxed">
+                        IP addresses are stored as hashes rather than readable addresses.
+                        This page records manual block decisions. It does not yet enforce
+                        blocks against incoming website traffic or automatically exclude
+                        addresses from advertising platforms.
+                    </p>
                 </div>
 
             </div>
 
-            <footer class="mt-8 pb-4 text-center text-xs text-gray-400">
-                AdPurity Dashboard
+            <!-- Footer -->
+            <footer class="mt-12 pt-6 border-t border-slate-200">
+                <p class="text-xs text-slate-500 text-center">
+                    AdPurity · Advertising Protection
+                </p>
             </footer>
 
         </div>
